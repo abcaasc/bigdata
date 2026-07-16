@@ -1,0 +1,27 @@
+# -*- coding: utf-8 -*-
+"""数据大屏首页"""
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div id="dashboard-app">
+    <h1>电商大数据分析大屏</h1>
+    <div id="overview-container">
+        <!-- 核心指标卡片由前端渲染 -->
+    </div>
+</div>
+
+<script>
+    // 大屏数据加载入口
+    const API_BASE = '{{ api_base_url }}';
+    fetch(API_BASE + 'overview/')
+        .then(response => response.json())
+        .then(data => {
+            console.log('大屏数据:', data);
+            // 前端渲染逻辑
+        });
+</script>
+{% endblock %}

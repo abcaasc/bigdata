@@ -1,0 +1,41 @@
+ecommerce-bigdata-analysis/
+│
+├── 📁 data/                              ← 数据模拟 + 流水线
+│   ├── generate_data.py                  (100万条行为日志生成器)
+│   └── run_all_pipeline.sh               (一键流水线)
+│
+├── 📁 hadoop-scripts/
+│   ├── hive-ddl/                         ← 数仓四层建模(SQL)
+│   │   ├── 01_ods_tables.sql             ODS层：原始日志
+│   │   ├── 02_dwd_tables.sql             DWD层：清洗明细(Parquet分区)
+│   │   ├── 03_dws_tables.sql             DWS层：用户/商品/地域汇总
+│   │   └── 04_ads_tables.sql             ADS层：画像/热度/漏斗/留存
+│   └── hdfs-ops/upload_to_hdfs.sh        ← HDFS上传脚本
+│
+├── 📁 pyspark-jobs/                      ← 5个PySpark分布式计算任务
+│   ├── data_cleaning.py                  数据清洗(去重/过滤/分区)
+│   ├── user_behavior_analysis.py         行为分析(DAU/留存率)
+│   ├── user_portrait.py                  用户画像(RFM+5级标签)
+│   ├── product_hotness.py                商品热度(加权评分)
+│   └── funnel_analysis.py                转化漏斗
+│
+├── 📁 backend/                           ← Django REST Framework
+│   ├── config/settings.py                MySQL+JWT+CORS配置
+│   ├── apps/users/                       用户注册/登录/JWT
+│   ├── apps/analysis/                    分析API(5个ViewSet+过滤)
+│   ├── apps/api/                         大屏聚合API(3个端点)
+│   └── apps/dashboard/                   大屏页面视图
+│
+├── 📁 frontend/                          ← Vue3 + ECharts 5
+│   ├── src/views/
+│   │   ├── Dashboard.vue                 ⭐ 数据大屏(全屏暗黑)
+│   │   ├── BehaviorTrend.vue             行为趋势折线图
+│   │   ├── ProductRank.vue               商品热度排行
+│   │   ├── UserPortrait.vue              用户画像饼图+雷达图
+│   │   ├── FunnelAnalysis.vue            转化漏斗图
+│   │   ├── RegionMap.vue                 地域分布热力图
+│   │   └── UserManagement.vue            用户管理
+│   ├── src/api/index.js                  10+个API(含Mock)
+│   └── src/assets/                       暗黑主题+ECharts主题
+│
+└── README.md                             ← 完整文档

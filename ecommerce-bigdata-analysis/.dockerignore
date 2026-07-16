@@ -1,0 +1,13 @@
+# ===== Docker 忽略文件 =====
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.git
+frontend/dist
+backend/media/uploads
+*.tar.gz
+*.tgz
+*.zip
+**/.env
+**/logs/*
+!**/logs/.gitkeep

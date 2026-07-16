@@ -1,0 +1,195 @@
+/* ============================================
+   动态数据大屏 — 暗黑主题扩展 v1.0
+   在原有明亮主题基础上覆盖动态大屏专用样式
+   ============================================ */
+
+/* ---- 大屏全屏容器 ---- */
+.dynamic-dashboard-shell {
+  width: 100%;
+  height: 100vh;
+  background: var(--bg-deep);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- 顶部导航栏 ---- */
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-default);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.dashboard-header .logo {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 1px;
+}
+
+.dashboard-header .dataset-selector {
+  flex: 1;
+  max-width: 360px;
+  margin: 0 24px;
+}
+
+.dashboard-header .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- 动态画布（12 列网格） ---- */
+.dashboard-canvas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  padding: 20px 24px;
+  overflow-y: auto;
+  align-content: start;
+}
+
+/* ---- 图表项尺寸映射 ---- */
+.chart-item {
+  min-height: 200px;
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--card-radius);
+  padding: 16px;
+  transition: box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.chart-item:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* 尺寸: small = 3 列 */
+.chart-item.size-small {
+  grid-column: span 3;
+}
+
+/* 尺寸: medium = 4 列 */
+.chart-item.size-medium {
+  grid-column: span 4;
+}
+
+/* 尺寸: large = 6 列 */
+.chart-item.size-large {
+  grid-column: span 6;
+}
+
+/* 尺寸: xlarge = 8 列 */
+.chart-item.size-xlarge {
+  grid-column: span 8;
+}
+
+/* 尺寸: full = 12 列（通栏） */
+.chart-item.size-full {
+  grid-column: 1 / -1;
+}
+
+/* ---- 图表容器内部 ---- */
+.chart-item .chart-title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-item .chart-body {
+  width: 100%;
+  height: calc(100% - 32px);
+  min-height: 180px;
+}
+
+/* ---- 骨架屏加载动画 ---- */
+.skeleton-loading {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--bg-card) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-card) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---- 空数据与错误提示 ---- */
+.chart-empty,
+.chart-error {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  gap: 8px;
+}
+
+.chart-error {
+  color: var(--color-danger);
+}
+
+/* ---- 响应式适配 ---- */
+@media (max-width: 1200px) {
+  .dashboard-canvas {
+    gap: 12px;
+    padding: 16px;
+  }
+  .chart-item.size-small { grid-column: span 4; }
+  .chart-item.size-medium { grid-column: span 6; }
+  .chart-item.size-large { grid-column: span 8; }
+  .chart-item.size-xlarge { grid-column: span 12; }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  .dashboard-header .dataset-selector {
+    max-width: 100%;
+    margin: 0;
+    order: 3;
+    flex-basis: 100%;
+  }
+  .dashboard-canvas {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+  .chart-item.size-small,
+  .chart-item.size-medium,
+  .chart-item.size-large,
+  .chart-item.size-xlarge,
+  .chart-item.size-full {
+    grid-column: span 1;
+  }
+}

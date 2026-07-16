@@ -1,0 +1,95 @@
+# =============================================================================
+# 电商大数据分析系统 — Docker Compose 一键部署
+# 使用方式: docker compose up -d
+# 访问地址: http://localhost:80
+# =============================================================================
+
+services:
+  # ==================== MySQL 数据库 ====================
+  mysql:
+    image: mysql:8.0
+    container_name: ecommerce-mysql
+    hostname: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: bigdata@2024
+      MYSQL_DATABASE: ecommerce
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================== Hadoop 单节点集群 ====================
+  hadoop:
+    build:
+      context: .
+      dockerfile: docker/hadoop/Dockerfile
+    container_name: ecommerce-hadoop
+    hostname: hadoop
+    restart: unless-stopped
+    ports:
+      - "9870:9870"
+      - "8088:8088"
+      - "9000:9000"
+    volumes:
+      - hadoop-data:/opt/hadoop/data
+      - hdfs-upload-data:/data/upload            # 共享上传目录
+      - ./pyspark-jobs:/pyspark-jobs              # 挂载 PySpark 作业
+
+  # ==================== Django 后端 ====================
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: ecommerce-backend
+    hostname: backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_ENGINE: django.db.backends.mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ecommerce
+      DB_USER: root
+      DB_PASSWORD: bigdata@2024
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-change-me-in-production}
+      DJANGO_DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:80,http://frontend
+    volumes:
+      - backend-media:/app/media
+      - hdfs-upload-data:/app/hdfs_upload          # 共享上传目录
+      - ./pyspark-jobs:/app/pyspark-jobs            # 挂载 PySpark 作业
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker socket（用于执行 hadoop 命令）
+    ports:
+      - "8000:8000"
+
+  # ==================== Vue 前端 (Nginx) ====================
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    container_name: ecommerce-frontend
+    hostname: frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+# ==================== 持久化卷 ====================
+volumes:
+  mysql-data:
+  hadoop-data:
+  backend-media:
+  hdfs-upload-data:

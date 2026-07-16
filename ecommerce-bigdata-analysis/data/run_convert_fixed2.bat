@@ -1,0 +1,13 @@
+@echo off
+chcp 65001 >nul
+cd /d "c:\Users\33753\Desktop\毕设\ecommerce-bigdata-analysis"
+
+echo ========== 创建输出目录 ==========
+mkdir data\generated 2>nul
+
+echo ========== 转换销售数据 ==========
+python data\convert_sales_to_behavior.py --input "c:\Users\33753\Desktop\毕设\淘宝双十一数据\双十一销售数据\*.csv" --output "data\generated\user_behavior.csv" --records 200000
+
+echo.
+echo 转换完成！
+pause

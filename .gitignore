@@ -1,0 +1,37 @@
+# 系统缓存文件
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# IDE配置文件
+.idea/
+.vscode/
+.codebuddy/
+
+# 大数据压缩包（体积大，禁止上传GitHub）
+*.tar.gz
+*.tgz
+
+# 数据集CSV（数据量大，建议本地保存不上传）
+*.csv
+*.xlsx
+*.xls
+
+# 环境、密钥配置
+.env
+*.env
+*.pem
+
+# Java/Maven编译目录（如果后端有SpringBoot）
+target/
+out/
+*.class
+
+# Node前端依赖
+node_modules/
+dist/
+npm-debug.log
+
+# Git自身临时文件
+.git/

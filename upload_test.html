@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><title>Upload Test</title></head><body>
+<h2>上传测试</h2>
+<input type="file" id="fileInput" accept=".csv">
+<button onclick="testUpload()">上传</button>
+<div id="result"></div>
+<script>
+async function testUpload() {
+  const file = document.getElementById('fileInput').files[0]
+  if (!file) return alert('请选择文件')
+  const fd = new FormData()
+  fd.append('file', file)
+  fd.append('name', file.name)
+  
+  document.getElementById('result').innerText = '上传中...'
+  
+  try {
+    const res = await fetch('/api/import/upload/', {
+      method: 'POST',
+      body: fd,
+      // 不设置 Content-Type，让浏览器自动设置
+    })
+    const text = await res.text()
+    document.getElementById('result').innerText = `${res.status}: ${text}`
+    console.log('Upload result:', res.status, text)
+  } catch(e) {
+    document.getElementById('result').innerText = 'Error: ' + e.message
+    console.error('Upload error:', e)
+  }
+}
+</script>
+</body></html>
